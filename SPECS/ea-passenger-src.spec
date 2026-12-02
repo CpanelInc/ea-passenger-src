@@ -2,7 +2,7 @@ Summary: Phusion Passenger application server Source Code
 Name: ea-passenger-src
 
 # Doing release_prefix this way for Release allows for OBS-proof versioning, See EA-4590 for more details
-%define release_prefix 1
+%define release_prefix 2
 
 Version: 6.2.2
 Release: %{release_prefix}%{?dist}.cpanel
@@ -33,6 +33,8 @@ Patch2:         0003-Add-new-PassengerDisableHtaccess-directive.patch
 
 Patch3:         0004-Fix-AlmaLinux-10-build-add-host-flag-support-for-lib.patch
 
+Patch4:         0005-Improve-header-value-handling.patch
+
 %description
 Phusion Passenger(r) is a web server and application server, designed to be fast,
 robust and lightweight. It takes a lot of complexity out of deploying web apps,
@@ -47,6 +49,7 @@ Python, Node.js and Meteor.
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
+%patch4 -p1
 
 %if 0%{?rhel} >= 10
 %patch3 -p1
@@ -95,6 +98,9 @@ fi
 /opt/cpanel/ea-passenger-src/
 
 %changelog
+* Tue Dec 01 2026 Rikus Goodell <rikus.goodell@webpros.com> - 6.2.2-2
+- CPANEL-58911: Security hardening.
+
 * Tue Nov 17 2026 EA4 Update Bot <cory.mcintire@webpros.com> - 6.2.2-1
 - EA-13655: Update ea-passenger-src from v6.2.1 to v6.2.2
 
