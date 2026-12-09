@@ -1,20 +1,19 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rikus Goodell <rikus.goodell@webpros.com>
 Date: Tue, 1 Dec 2026 12:00:00 -0600
-Subject: [PATCH] Improve header value handling
+Subject: [PATCH 4/4] Improve header value handling
 
 ---
- src/apache2_module/Hooks.cpp                 |  4 ++++
- src/apache2_module/Utils.h                   | 17 +++++++++++++++++
- src/cxx_supportlib/AppLocalConfigFileUtils.h |  4 ++++
- src/nginx_module/ContentHandler.c            | 15 ++++++++++++++-
- 4 files changed, 39 insertions(+), 1 deletion(-)
+ src/apache2_module/Hooks.cpp      |  4 ++++
+ src/apache2_module/Utils.h        | 17 +++++++++++++++++
+ src/nginx_module/ContentHandler.c | 15 ++++++++++++++-
+ 3 files changed, 35 insertions(+), 1 deletion(-)
 
 diff --git a/src/apache2_module/Hooks.cpp b/src/apache2_module/Hooks.cpp
-index 24f0e80..5d88ba2 100644
+index 5f4f220..926b733 100644
 --- a/src/apache2_module/Hooks.cpp
 +++ b/src/apache2_module/Hooks.cpp
-@@ -624,6 +624,10 @@ private:
+@@ -662,6 +662,10 @@ private:
  			P_WARN("Rejecting request because the authenticated user name contains a CR or LF character");
  			return HTTP_BAD_REQUEST;
  		}
@@ -70,21 +69,6 @@ index 177f615..a29c0a8 100644
  		headers.append(name.data(), name.size());
  		headers.append(": ", 2);
  		headers.append(value.data(), value.size());
-diff --git a/src/cxx_supportlib/AppLocalConfigFileUtils.h b/src/cxx_supportlib/AppLocalConfigFileUtils.h
-index a536ac5..5a1e999 100644
---- a/src/cxx_supportlib/AppLocalConfigFileUtils.h
-+++ b/src/cxx_supportlib/AppLocalConfigFileUtils.h
-@@ -125,6 +125,10 @@ parseAppLocalConfigFile(const StaticString appRoot) {
- 	if (config.isMember("app_start_command")) {
- 		if (config["app_start_command"].isString()) {
- 			result.appStartCommand = config["app_start_command"].asString();
-+			if (result.appStartCommand.find_first_of("\r\n\0", 0, 3) != string::npos) {
-+				throw RuntimeException("Config file " + path
-+					+ " is not valid: key 'app_start_command' contains an invalid character");
-+			}
- 		} else {
- 			throw RuntimeException("Config file " + path
- 				+ " is not valid: key 'app_start_command' must be a boolean");
 diff --git a/src/nginx_module/ContentHandler.c b/src/nginx_module/ContentHandler.c
 index 7d824dc..37345ae 100644
 --- a/src/nginx_module/ContentHandler.c
@@ -118,6 +102,3 @@ index 7d824dc..37345ae 100644
      request_size = construct_request_buffer(r, slcf, context, &state, NULL);
  
      /* We check this here instead of in passenger_content_handler() because
--- 
-2.56.0
-

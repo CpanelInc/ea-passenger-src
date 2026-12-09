@@ -2,9 +2,9 @@ Summary: Phusion Passenger application server Source Code
 Name: ea-passenger-src
 
 # Doing release_prefix this way for Release allows for OBS-proof versioning, See EA-4590 for more details
-%define release_prefix 2
+%define release_prefix 1
 
-Version: 6.2.2
+Version: 6.3.0
 Release: %{release_prefix}%{?dist}.cpanel
 Group: System Environment/Daemons
 # Passenger code uses MIT license.
@@ -98,6 +98,9 @@ fi
 /opt/cpanel/ea-passenger-src/
 
 %changelog
+* Wed Dec 09 2026 EA4 Update Bot <cory.mcintire@webpros.com> - 6.3.0-1
+- EA-13686: Update ea-passenger-src from v6.2.2 to v6.3.0
+
 * Tue Dec 01 2026 Rikus Goodell <rikus.goodell@webpros.com> - 6.2.2-2
 - CPANEL-58911: Security hardening.
 
