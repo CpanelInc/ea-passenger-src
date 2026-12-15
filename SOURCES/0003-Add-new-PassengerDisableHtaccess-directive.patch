@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Julian Brown <julian.brown@cpanel.net>
 Date: Wed, 2 Jun 2021 10:13:57 -0500
-Subject: [PATCH 3/3] Add new 'PassengerDisableHtaccess' directive
+Subject: [PATCH 3/4] Add new 'PassengerDisableHtaccess' directive
 
 The original patch for this had to be changed since the
 code it patched had been re-factored.
@@ -44,10 +44,10 @@ Date:   Thu Jun 15 13:23:10 2017 -0500
  4 files changed, 23 insertions(+)
 
 diff --git a/src/apache2_module/Config.cpp b/src/apache2_module/Config.cpp
-index 6da7129..1fdca39 100644
+index b9ecb9f..6cd7ab7 100644
 --- a/src/apache2_module/Config.cpp
 +++ b/src/apache2_module/Config.cpp
-@@ -232,6 +232,12 @@ cmd_passenger_base_uri(cmd_parms *cmd, void *pcfg, const char *arg) {
+@@ -235,6 +235,12 @@ cmd_passenger_base_uri(cmd_parms *cmd, void *pcfg, const char *arg) {
  	if (err != NULL) {
  		return err;
  	}
@@ -80,10 +80,10 @@ index 5ef837b..a7835d3 100644
    when :global
      # We only warn here instead of returning an error because this issue
 diff --git a/src/apache2_module/Hooks.cpp b/src/apache2_module/Hooks.cpp
-index de884ee..24f0e80 100644
+index 34be72a..5f4f220 100644
 --- a/src/apache2_module/Hooks.cpp
 +++ b/src/apache2_module/Hooks.cpp
-@@ -1388,6 +1388,7 @@ public:
+@@ -1428,6 +1428,7 @@ public:
  		config["response_buffer_high_watermark"] = serverConfig.responseBufferHighWatermark;
  		config["stat_throttle_rate"] = serverConfig.statThrottleRate;
  		config["turbocaching"] = serverConfig.turbocaching;
