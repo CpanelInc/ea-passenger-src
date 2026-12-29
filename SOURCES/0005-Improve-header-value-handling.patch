@@ -1,16 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rikus Goodell <rikus.goodell@webpros.com>
 Date: Tue, 1 Dec 2026 12:00:00 -0600
-Subject: [PATCH 4/4] Improve header value handling
+Subject: [PATCH] Improve header value handling
 
 ---
  src/apache2_module/Hooks.cpp      |  4 ++++
  src/apache2_module/Utils.h        | 17 +++++++++++++++++
- src/nginx_module/ContentHandler.c | 15 ++++++++++++++-
- 3 files changed, 35 insertions(+), 1 deletion(-)
+ src/nginx_module/ContentHandler.c | 20 ++++++++++++++++++--
+ 3 files changed, 39 insertions(+), 2 deletions(-)
 
 diff --git a/src/apache2_module/Hooks.cpp b/src/apache2_module/Hooks.cpp
-index 75cbe8f..908eb2b 100644
+index af9e6fd..9b02ec1 100644
 --- a/src/apache2_module/Hooks.cpp
 +++ b/src/apache2_module/Hooks.cpp
 @@ -662,6 +662,10 @@ private:
@@ -70,12 +70,18 @@ index 177f615..a29c0a8 100644
  		headers.append(": ", 2);
  		headers.append(value.data(), value.size());
 diff --git a/src/nginx_module/ContentHandler.c b/src/nginx_module/ContentHandler.c
-index feb5c0f..f362014 100644
+index feb5c0f..dad3008 100644
 --- a/src/nginx_module/ContentHandler.c
 +++ b/src/nginx_module/ContentHandler.c
-@@ -185,7 +185,8 @@ contains_header_delimiter(const ngx_str_t *str)
+@@ -183,9 +183,13 @@ cleanup_detector_result(void *data) {
+ static int
+ contains_header_delimiter(const ngx_str_t *str)
  {
-     return str->len > 0
+-    return str->len > 0
++    /* ngx_conf_merge_str_value(..., NULL) leaves unset strings as
++     * data == NULL with a nonzero len, so len alone cannot gate memchr. */
++    return str->data != NULL
++        && str->len > 0
          && (memchr(str->data, '\r', str->len) != NULL
 -            || memchr(str->data, '\n', str->len) != NULL);
 +            || memchr(str->data, '\n', str->len) != NULL
@@ -83,7 +89,7 @@ index feb5c0f..f362014 100644
  }
  
  static int
-@@ -1104,6 +1105,18 @@ create_request(ngx_http_request_t *r)
+@@ -1104,6 +1108,18 @@ create_request(ngx_http_request_t *r)
      if (prepare_request_buffer_construction(r, slcf, context, &state) != NGX_OK) {
          return NGX_ERROR;
      }

@@ -2,7 +2,7 @@ Summary: Phusion Passenger application server Source Code
 Name: ea-passenger-src
 
 # Doing release_prefix this way for Release allows for OBS-proof versioning, See EA-4590 for more details
-%define release_prefix 1
+%define release_prefix 2
 
 Version: 6.3.1
 Release: %{release_prefix}%{?dist}.cpanel
@@ -98,8 +98,14 @@ fi
 /opt/cpanel/ea-passenger-src/
 
 %changelog
+* Mon Dec 28 2026 Cory McIntire <cory.mcintire@webpros.com> - 6.3.1-2
+- EA-13722: Fix nginx worker crash when passenger_app_root is unset
+
 * Fri Dec 25 2026 EA4 Update Bot <cory.mcintire@webpros.com> - 6.3.1-1
 - EA-13721: Update ea-passenger-src from v6.3.0 to v6.3.1
+- Security: TurboCache response cache key did not include the application, allowing cached responses to be served across virtual hosts (GHSA-q2j4-ch8r-whfq).
+- Security: clients that disconnect early could crash the Passenger core, causing a temporary outage (GHSA-qj8c-gwx5-98wg).
+- Security: the standalone builtin engine reported all clients as REMOTE_ADDR 127.0.0.1, bypassing loopback-only authorization (GHSA-rjcj-6x7g-8xcm).
 
 * Wed Dec 09 2026 EA4 Update Bot <cory.mcintire@webpros.com> - 6.3.0-1
 - EA-13686: Update ea-passenger-src from v6.2.2 to v6.3.0
